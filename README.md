@@ -4,7 +4,29 @@ API de gestion de tâches (Node.js, Express) fournie pour le projet DevOps en bi
 L'application est complète et testée : votre travail porte uniquement sur le pipeline CI/CD
 et sur la façon de travailler à deux avec GitHub.
 
-> Remplacez cette ligne par les noms du binôme et le badge de statut du pipeline.
+![CI/CD](https://github.com/jasmintawe283-glitch/devops-projet/actions/workflows/ci-cd.yml/badge.svg)
+
+**Binôme** : Jasmin (@jasmintawe283-glitch) et Sydney (@sydneynzouzi)
+
+## Pipeline CI/CD
+
+Le workflow .github/workflows/ci-cd.yml tourne sur chaque pull request vers main et après chaque fusion.
+
+| Job | Où | Ce qu'il fait |
+| --- | --- | --- |
+| ci (22), ci (24) | GitHub (ubuntu-latest) | Lint, tests avec seuil de couverture de 80 %, en parallèle sur Node.js 22 et 24. La version 24 fabrique app.zip. |
+| deploy-staging | Runner auto-hébergé (Codespace) | Déploie sur le port 3001, puis test de fumée : /health, commit affiché, création et relecture d'une tâche. |
+| deploy-production | Runner auto-hébergé | Après approbation de l'autre membre : port 3002, test de fumée en lecture seule. |
+| release | GitHub | Crée une release v1.0.(numéro du run) après chaque mise en production. |
+
+Le workflow .github/workflows/rollback.yml, lancé à la main, remet une ancienne release en production après approbation.
+
+## Règles de travail
+
+- Personne ne pousse sur main : ruleset protection-main (pull request obligatoire, 1 approbation, checks ci (22) et ci (24) verts, push forcé bloqué).
+- Une issue et une pull request par mission et par livraison, relue et approuvée par l'autre membre.
+- Environnement production : relecteurs requis (les deux membres), auto-approbation interdite.
+- Dependabot propose chaque semaine les mises à jour npm et GitHub Actions.
 
 ## Démarrer
 
