@@ -88,6 +88,21 @@ jobs:
           cat "$APP_DIR/app.log"
           exit 1
 
+      - name: Test de fumée fonctionnel (création puis lecture d'une tâche)
+        run: |
+          CODE=$(curl -sS -o /tmp/reponse-post.json -w '%{http_code}' \
+            -X POST "http://localhost:$APP_PORT/tasks" \
+            -H 'Content-Type: application/json' \
+            -d '{"title":"Tâche de test fumée"}')
+          echo "POST /tasks -> $CODE"
+          cat /tmp/reponse-post.json; echo
+          if [ "$CODE" != "201" ]; then
+            echo "Attendu : 201"
+            exit 1
+          fi
+          curl -fsS "http://localhost:$APP_PORT/tasks/1" | grep -q "Tâche de test fumée"
+          echo "GET /tasks/1 relit bien la tâche créée"
+
   deploy-production:
     needs: deploy-staging
     runs-on: self-hosted
